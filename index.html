@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P4P บันทึกภาระงาน</title>
+<meta name="theme-color" content="#14304f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+/* ภาษาดีไซน์ตาม "Clinic UI" ของ workspace: พื้นสว่าง เส้นบาง สีโผล่เฉพาะเมื่อมีความหมาย */
+:root {
+  --bg: #f4f6f9; --card: #fff; --line: #dde3ec; --line2: #eef1f6;
+  --ink: #1c2733; --dim: #64748b; --surface2: #f1f5f9;
+  --topbar: #14304f; --topbar-ink: #fff;
+  --blue: #2563eb; --blue-soft: #dbeafe;
+  --green: #16a34a; --green-soft: #dcfce7;
+  --amber: #d97706; --amber-soft: #fef3c7;
+  --red: #dc2626; --red-soft: #fee2e2;
+  --island-ink: #1c2733;
+  --r: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181f; --card: #1c222b; --line: #2c3542; --line2: #263040;
+    --ink: #e6ebf2; --dim: #9aa7b8; --surface2: #222a35; --topbar: #0d1420;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Leelawadee UI', 'Segoe UI', 'Sarabun', 'Tahoma', sans-serif;
+  background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.5;
+  padding-bottom: 76px; -webkit-tap-highlight-color: transparent;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+
+header {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; background: var(--topbar); color: var(--topbar-ink);
+}
+header button {
+  border: 1px solid rgba(255,255,255,.4); background: transparent; color: var(--topbar-ink);
+  border-radius: var(--r); padding: 6px 10px; min-height: 44px; font-size: .95rem;
+}
+#dateBtn { flex: 1; text-align: left; font-weight: 600; font-size: 1.02rem; }
+#dateBtn .sub { display: block; font-size: .78rem; font-weight: 400; opacity: .8; line-height: 1.2; }
+#todayBtn { background: #fff; color: #14304f; border-color: #fff; font-weight: 600; }
+#pts { text-align: right; font-size: .78rem; line-height: 1.2; opacity: .9; white-space: nowrap; }
+#pts b { display: block; font-size: 1.15rem; opacity: 1; }
+
+main { max-width: 560px; margin: 0 auto; padding: 12px; }
+h2 { font-size: 1.05rem; font-weight: 600; }
+.hint { color: var(--dim); font-size: .85rem; }
+
+/* หน้าแรก: 4 หมวด */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile {
+  min-height: 116px; text-align: left; padding: 14px; border-radius: var(--r);
+  border: 1px solid var(--line); background: var(--card);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.tile .nm { font-size: 1.35rem; font-weight: 600; }
+.tile .ct { font-size: .9rem; color: var(--dim); }
+.tile.has { border-color: var(--blue); }
+.tile.has .ct { color: var(--blue); font-weight: 600; }
+.sum { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); display: flex; justify-content: space-between; gap: 10px; font-size: .92rem; color: var(--dim); }
+.sum b { color: var(--ink); font-size: 1.05rem; }
+
+/* รายการในหมวด */
+.bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.back { min-height: 48px; padding: 0 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); font-size: 1rem; }
+.list { border: 1px solid var(--line); border-radius: var(--r); background: var(--card); overflow: hidden; }
+.grp { padding: 8px 12px; font-size: .88rem; font-weight: 600; color: var(--dim); background: var(--surface2); border-top: 1px solid var(--line2); }
+.grp:first-child { border-top: 0; }
+.row { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 12px; border-top: 1px solid var(--line2); }
+.row:first-child { border-top: 0; }
+.row .nm { flex: 1; min-width: 0; font-size: .98rem; line-height: 1.35; }
+.row .nm small { display: block; color: var(--dim); font-size: .78rem; }
+.row.subrow .nm { padding-left: 10px; }
+.row button { flex: none; width: 50px; height: 50px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface2); font-size: 1.5rem; line-height: 1; }
+.row button:active { background: var(--blue-soft); color: var(--island-ink); }
+.row input {
+  flex: none; width: 58px; height: 50px; text-align: center; border-radius: var(--r);
+  border: 1px solid var(--line); background: var(--card); font-size: 1.15rem; color: var(--dim);
+  -moz-appearance: textfield; appearance: textfield;
+}
+.row input::-webkit-outer-spin-button, .row input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.row.on input { background: var(--blue-soft); border: 2px solid var(--blue); color: var(--island-ink); font-weight: 700; }
+.more { width: 100%; margin-top: 10px; min-height: 48px; border-radius: var(--r); border: 1px dashed var(--line); background: transparent; color: var(--dim); font-size: .92rem; }
+
+/* ปฏิทิน */
+.calhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.calhead button { width: 50px; height: 48px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); font-size: 1.3rem; }
+.calhead button:disabled { opacity: .3; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 8px; }
+.cal .dw { text-align: center; font-size: .78rem; color: var(--dim); padding: 4px 0; }
+.cal button { height: 50px; border-radius: var(--r); border: 1px solid transparent; background: transparent; font-size: 1.02rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.cal button i { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.cal button.has i { background: var(--blue); }
+.cal button.today { font-weight: 700; border-color: var(--line); }
+.cal button.sel { background: var(--blue-soft); border: 2px solid var(--blue); color: var(--island-ink); }
+.cal button:disabled { color: var(--dim); opacity: .4; }
+.legend { margin-top: 10px; display: flex; align-items: center; gap: 6px; }
+.legend i { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); display: inline-block; }
+
+/* โปรไฟล์ */
+.card { border: 1px solid var(--line); border-radius: var(--r); background: var(--card); padding: 12px; margin-bottom: 10px; }
+.card label { display: block; font-size: .88rem; color: var(--dim); margin: 10px 0 4px; }
+.card label:first-of-type { margin-top: 6px; }
+.card input[type=text], .card input[type=url], .card select { width: 100%; min-height: 48px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); padding: 8px 10px; font-size: 1rem; }
+.btn { min-height: 48px; padding: 0 16px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface2); font-size: 1rem; }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.chk { display: flex; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid var(--line2); font-size: .95rem; }
+.chk:first-of-type { border-top: 0; }
+.chk input { width: 22px; height: 22px; flex: none; }
+.island { border-radius: var(--r); padding: 10px 12px; margin-top: 10px; font-size: .92rem; color: var(--island-ink); }
+.island.ok { background: var(--green-soft); border: 1px solid var(--green); }
+.island.warn { background: var(--amber-soft); border: 1px solid var(--amber); }
+.island.bad { background: var(--red-soft); border: 1px solid var(--red); }
+
+/* แถบสถานะการลงชีต */
+#sync {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); min-height: 52px;
+  border: 0; border-top: 1px solid var(--line); background: var(--card); color: var(--dim);
+  text-align: left; font-size: .9rem; width: 100%; display: flex; align-items: center; gap: 8px;
+}
+#sync .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--dim); }
+#sync.ok .dot { background: var(--green); }
+#sync.wait .dot { background: var(--amber); }
+#sync.bad .dot { background: var(--red); }
+#sync.bad { color: var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <button id="dateBtn" type="button" aria-label="เลือกวันที่"></button>
+  <button id="todayBtn" type="button" hidden>วันนี้</button>
+  <div id="pts"></div>
+  <button id="profBtn" type="button">โปรไฟล์</button>
+</header>
+<main id="view"></main>
+<button id="sync" type="button"><span class="dot"></span><span id="syncText"></span></button>
+
+<script>
+/* ============================================================
+ * CONFIG — รายการภาระงาน P4P (Med CPH) — แก้ที่นี่จุดเดียว
+ * ============================================================
+ * วิธีแก้เมื่อกลุ่มงานปรับฟอร์ม:
+ * - เปลี่ยนคะแนน      → แก้เลข pts ของแถวนั้น
+ * - เปลี่ยนชื่อที่โชว์  → แก้ name (ชื่อบนมือถือ ไม่จำเป็นต้องตรงกับในชีต)
+ * - เพิ่มแถวใหม่       → เพิ่มบรรทัด { key, no, name, pts } ในหมวดที่ต้องการ
+ *     key = รหัสไม่ซ้ำ (ใช้เลขข้อ) · no = เลขข้อในคอลัมน์ "ที่" ของชีต (แอปใช้เลขนี้หาแถว)
+ * - แถวย่อยที่ไม่มีเลขข้อ (ข้อ 21, 22) → ใส่ label ให้ "ตรงกับข้อความในชีตทุกตัวอักษร"
+ *     และ group = หัวข้อที่โชว์เหนือแถวย่อย
+ * - ย้ายแถวไปหมวดอื่น  → ตัดบรรทัดไปวางในหมวดนั้น
+ * แก้แล้วรัน: node build.js  แล้วขยับเลข CACHE ใน src/sw.js
+ *
+ * หมายเหตุ: fast track นับ 1 เคส = 1 แถว เอาแถวแต้มสูงสุด (กติกากลุ่มงาน) — ผู้กดเลือกแถวที่เคสจบจริง
+ */
+var P4P_CONFIG = {
+  formVersion: 'แบบเก็บ P4P Med CPH — ธ.ค. 2569',
+
+  categories: [
+    { id: 'opd', name: 'OPD', unit: 'ราย', items: [
+      { key: '3', no: 3, name: 'ตรวจผู้ป่วยนอก NCD', pts: 3 },
+      { key: '4', no: 4, name: 'ตรวจผู้ป่วยนอก MED', pts: 4 },
+      { key: '5', no: 5, name: 'ตรวจผู้ป่วยนอก Subspecialty', pts: 6 },
+      { key: '6', no: 6, name: 'ตรวจผู้ป่วยนอก HD / CAPD / HD round', pts: 8 }
+    ] },
+
+    { id: 'ipd', name: 'IPD', unit: 'ราย', items: [
+      { key: '7', no: 7, name: 'รับเคสใหม่ (OPD admission / IPD)', pts: 16 },
+      { key: '8', no: 8, name: 'ตรวจผู้ป่วยใน', pts: 6 },
+      { key: '9', no: 9, name: 'ตรวจผู้ป่วยใน ARI', pts: 6 },
+      { key: '10', no: 10, name: 'ตรวจผู้ป่วยใน ICU / CCU / RCU / Semi-ICU / Stroke', pts: 10 },
+      { key: '11', no: 11, name: 'รับ consult ใน/นอกแผนก', pts: 8 }
+    ] },
+
+    { id: 'proc', name: 'หัตถการ', unit: 'ราย', items: [
+      { key: '12', no: 12, name: 'Endotracheal tube', pts: 16 },
+      { key: '13', no: 13, name: 'Lumbar puncture', pts: 16 },
+      { key: '14', no: 14, name: 'Pleural / pericardial / abdominal / joint tapping', pts: 16 },
+      { key: '15', no: 15, name: 'Intercostal drainage', pts: 16 },
+      { key: '16', no: 16, name: 'Central line / A-line', pts: 16 },
+      { key: '17', no: 17, name: 'Double lumen / tunnel cuff catheter', pts: 32 },
+      { key: '18', no: 18, name: 'CRRT', pts: 48 },
+      { key: '19', no: 19, name: 'Acute hemodialysis / acute PD', pts: 32 },
+      { key: '20', no: 20, name: 'CPR', pts: 32 },
+      { key: '21a', no: 21, group: 'ACS fast track', label: 'No refer', name: 'No refer', pts: 32 },
+      { key: '21b', no: 21, group: 'ACS fast track', label: 'Refer emergency PCI', name: 'Refer emergency PCI', pts: 48 },
+      { key: '22a', no: 22, group: 'Stroke fast track', label: 'ไม่ได้ rt-PA', name: 'ไม่ได้ rt-PA', pts: 32 },
+      { key: '22b', no: 22, group: 'Stroke fast track', label: 'ได้ rt-PA', name: 'ได้ rt-PA', pts: 48 },
+      { key: '22c', no: 22, group: 'Stroke fast track', label: 'large vessel occlusion stroke ได้ทำ CTA', name: 'LVO ได้ทำ CTA', pts: 64 },
+      { key: '22d', no: 22, group: 'Stroke fast track', label: 'Refer Thrombectomy', name: 'Refer thrombectomy', pts: 96 },
+      { key: '23', no: 23, name: 'Sepsis resuscitation', pts: 32 },
+      { key: '24', no: 24, name: 'Ultrasound bedside', pts: 8 },
+      { key: '25', no: 25, name: 'Echocardiogram', pts: 16 },
+      { key: '26', no: 26, name: 'Exercise stress test (EST)', pts: 32 },
+      { key: '27', no: 27, name: 'Holter', pts: 16 },
+      { key: '28', no: 28, name: 'ABG / VBG', pts: 10 },
+      { key: '29', no: 29, name: 'Kidney biopsy', pts: 32 },
+      { key: '30', no: 30, name: 'Correct mechanical PD problem', pts: 32 },
+      { key: '31', no: 31, name: 'Advice kidney replacement therapy', pts: 16 },
+      { key: '32', no: 32, name: 'Advice palliative care', pts: 16 },
+      { key: '33', no: 33, name: 'Pulmonary function test', pts: 16 }
+    ] },
+
+    { id: 'meet', name: 'ประชุม', unit: 'ครั้ง', items: [
+      { key: '1', no: 1, name: 'ประชุม PCT MED', pts: 128 },
+      { key: '2', no: 2, name: 'ประชุมงานคุณภาพภายใน รพ. (สหสาขา)', pts: 128 },
+      { key: '35', no: 35, name: 'ประชุมวิชาการภายใน / กิจกรรมวิชาการ', pts: 48 },
+      { key: '36', no: 36, name: 'ทบทวนความเสี่ยง', pts: 128 },
+      { key: '34', no: 34, name: 'ออกหน่วยนอก รพ. / OPD รพ.ลูกข่าย', pts: 192 }
+    ] }
+  ],
+
+  /* โปรไฟล์สาขา — hide = แถวที่ซ่อนไว้ตั้งต้น (ยังกดถึงได้จาก "รายการที่ซ่อน" และปรับรายแถวได้ในหน้าโปรไฟล์)
+   * top = เลขข้อที่ดันขึ้นบนสุดของหมวด
+   * ชุด neuro ผู้ใช้ยืนยันแล้ว · สาขาอื่นเป็นค่าตั้งต้นที่เดาไว้ ให้เจ้าของสาขาปรับเอง */
+  profiles: [
+    { id: 'neuro', name: 'ระบบประสาท', top: [22, 13],
+      hide: ['6', '17', '18', '19', '25', '26', '27', '29', '30', '31', '33'] },
+    { id: 'general', name: 'อายุรศาสตร์ทั่วไป', top: [],
+      hide: ['6', '17', '18', '19', '25', '26', '27', '29', '30', '31', '33'] },
+    { id: 'cardio', name: 'โรคหัวใจ', top: [21, 25],
+      hide: ['6', '17', '18', '19', '29', '30', '31', '33'] },
+    { id: 'nephro', name: 'โรคไต', top: [19, 17, 18],
+      hide: ['25', '26', '27', '33'] },
+    { id: 'chest', name: 'โรคระบบหายใจ', top: [33],
+      hide: ['6', '17', '18', '19', '25', '26', '27', '29', '30', '31'] },
+    { id: 'all', name: 'แสดงทุกแถว', top: [], hide: [] }
+  ]
+};
+if (typeof module !== 'undefined') module.exports = P4P_CONFIG;
+
+</script>
+<script>
+/* engine — ตรรกะล้วน ไม่แตะหน้าจอ/เน็ต/ที่เก็บข้อมูล → ทดสอบได้ด้วย node --test */
+var P4P = (function () {
+  'use strict';
+
+  var TH_MONTH = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+    'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+  var TH_MONTH_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+    'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  var TH_DOW = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+  var TH_DOW_SHORT = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  // ----- วันที่ (ใช้ key 'YYYY-MM-DD' ตามเวลาเครื่อง ไม่ใช่ UTC) -----
+  function dateKey(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
+  function parseKey(k) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k || '');
+    if (!m) return null;
+    return { y: +m[1], m: +m[2], d: +m[3] };
+  }
+  function todayKey(now) { return dateKey(now.getFullYear(), now.getMonth() + 1, now.getDate()); }
+  function monthKey(k) { return k.slice(0, 7); }
+  function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+  function dow(y, m, d) { return new Date(y, m - 1, d).getDay(); }
+  function beYear(y) { return y + 543; }
+  // ปีงบประมาณ: ต.ค.–ก.ย. นับเป็นปีถัดไป (ธ.ค. 2569 = ปีงบ 2570)
+  function fiscalYearBE(y, m) { return m >= 10 ? y + 544 : y + 543; }
+  function sheetName(y, m) { return TH_MONTH_SHORT[m - 1] + ' ' + String(beYear(y)).slice(2); }
+  function dateLabel(k) {
+    var p = parseKey(k);
+    return TH_DOW[dow(p.y, p.m, p.d)] + ' ' + p.d + ' ' + TH_MONTH_SHORT[p.m - 1] + ' ' + String(beYear(p.y)).slice(2);
+  }
+  function monthLabel(y, m) { return TH_MONTH[m - 1] + ' ' + beYear(y); }
+  function addMonth(y, m, delta) {
+    var i = y * 12 + (m - 1) + delta;
+    return { y: Math.floor(i / 12), m: (i % 12) + 1 };
+  }
+  // ตารางปฏิทิน: อาทิตย์ขึ้นก่อน → { blanks: ช่องว่างหน้าวันที่ 1, days: จำนวนวัน }
+  function calendar(y, m) { return { blanks: dow(y, m, 1), days: daysInMonth(y, m) }; }
+
+  // ----- ตัวนับ -----
+  function clamp(v) {
+    v = Math.round(Number(v));
+    if (!isFinite(v) || v < 0) return 0;
+    return v > 999 ? 999 : v;
+  }
+  function allItems(config) {
+    var out = [];
+    config.categories.forEach(function (c) {
+      c.items.forEach(function (it) { out.push(it); });
+    });
+    return out;
+  }
+  function itemIndex(config) {
+    var idx = {};
+    allItems(config).forEach(function (it) { idx[it.key] = it; });
+    return idx;
+  }
+  function dayPoints(dayCounts, items) {
+    var t = 0;
+    if (!dayCounts) return 0;
+    items.forEach(function (it) { t += (dayCounts[it.key] || 0) * it.pts; });
+    return t;
+  }
+  function catCount(dayCounts, cat) {
+    var c = 0;
+    if (!dayCounts) return 0;
+    cat.items.forEach(function (it) { c += dayCounts[it.key] || 0; });
+    return c;
+  }
+  function monthPoints(counts, mk, items) {
+    var t = 0;
+    Object.keys(counts).forEach(function (k) {
+      if (monthKey(k) === mk) t += dayPoints(counts[k], items);
+    });
+    return t;
+  }
+  // วันที่มีข้อมูลในเดือน → { 1: true, 4: true, ... }
+  function daysWithData(counts, mk) {
+    var out = {};
+    Object.keys(counts).forEach(function (k) {
+      if (monthKey(k) !== mk) return;
+      var day = counts[k];
+      for (var key in day) { if (day[key] > 0) { out[parseKey(k).d] = true; break; } }
+    });
+    return out;
+  }
+
+  // แถวที่โชว์ในหมวด: ไม่ถูกซ่อน หรือถูกซ่อนแต่วันนั้นมีเลขอยู่ (กันเลขหายจากสายตา)
+  // top = เลขข้อที่ดันขึ้นบนสุด (คงลำดับเดิมภายในกลุ่ม)
+  function visibleItems(cat, hide, dayCounts, top) {
+    var hidden = {}, shown = [], rest = [];
+    (hide || []).forEach(function (k) { hidden[k] = true; });
+    cat.items.forEach(function (it) {
+      var has = dayCounts && dayCounts[it.key] > 0;
+      if (hidden[it.key] && !has) rest.push(it); else shown.push(it);
+    });
+    var order = top || [];
+    function rank(it) { var i = order.indexOf(it.no); return i < 0 ? order.length : i; }
+    var indexed = shown.map(function (it, i) { return { it: it, i: i, r: rank(it) }; });
+    indexed.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
+    return { shown: indexed.map(function (x) { return x.it; }), hidden: rest };
+  }
+
+  // ----- คิวส่งขึ้นชีต: ส่งค่า "ล่าสุดของช่อง" (ไม่ใช่ +1) → ส่งซ้ำกี่รอบผลก็เท่าเดิม -----
+  function enqueue(queue, op) {
+    var out = queue.filter(function (o) { return !(o.date === op.date && o.key === op.key); });
+    out.push({ date: op.date, key: op.key, value: op.value, seq: op.seq });
+    return out;
+  }
+  // รวมค่าจากชีตเข้าเครื่อง: ชีตชนะทุกช่อง ยกเว้นช่องที่ยังค้างคิวส่ง (เครื่องชนะ)
+  // remote = { key: [ค่า 31 วัน] }
+  function mergeRemote(counts, mk, remote, queue) {
+    var pending = {};
+    (queue || []).forEach(function (o) { pending[o.date + '|' + o.key] = true; });
+    var p = /^(\d{4})-(\d{2})$/.exec(mk);
+    if (!p) return counts;
+    var y = +p[1], m = +p[2], n = daysInMonth(y, m);
+    Object.keys(remote || {}).forEach(function (key) {
+      var arr = remote[key] || [];
+      for (var d = 1; d <= n; d++) {
+        var dk = dateKey(y, m, d);
+        if (pending[dk + '|' + key]) continue;
+        var v = clamp(arr[d - 1]);
+        if (v > 0) {
+          if (!counts[dk]) counts[dk] = {};
+          counts[dk][key] = v;
+        } else if (counts[dk] && counts[dk][key] != null) {
+          delete counts[dk][key];
+          if (!Object.keys(counts[dk]).length) delete counts[dk];
+        }
+      }
+    });
+    return counts;
+  }
+
+  return {
+    TH_MONTH: TH_MONTH, TH_MONTH_SHORT: TH_MONTH_SHORT, TH_DOW: TH_DOW, TH_DOW_SHORT: TH_DOW_SHORT,
+    dateKey: dateKey, parseKey: parseKey, todayKey: todayKey, monthKey: monthKey,
+    daysInMonth: daysInMonth, dow: dow, beYear: beYear, fiscalYearBE: fiscalYearBE,
+    sheetName: sheetName, dateLabel: dateLabel, monthLabel: monthLabel, addMonth: addMonth, calendar: calendar,
+    clamp: clamp, allItems: allItems, itemIndex: itemIndex, dayPoints: dayPoints, catCount: catCount,
+    monthPoints: monthPoints, daysWithData: daysWithData, visibleItems: visibleItems,
+    enqueue: enqueue, mergeRemote: mergeRemote
+  };
+})();
+if (typeof module !== 'undefined') module.exports = P4P;
+
+</script>
+<script>
+/* หน้าจอ + ที่เก็บในเครื่อง + การส่งขึ้น Google Sheet (ตรรกะคำนวณอยู่ใน engine.js) */
+(function () {
+  'use strict';
+  var CFG = P4P_CONFIG, E = P4P;
+  var ITEMS = E.allItems(CFG), ITEM = E.itemIndex(CFG);
+  var LS = 'p4p.v1';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- ที่เก็บในเครื่อง (มีแต่ตัวนับ ไม่มีข้อมูลผู้ป่วย) ----------
+  function load() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { s = null; }
+    s = s || {};
+    s.profile = s.profile || {};
+    ['name', 'position', 'spec', 'url'].forEach(function (k) { if (typeof s.profile[k] !== 'string') s.profile[k] = ''; });
+    if (!Array.isArray(s.profile.hide)) s.profile.hide = [];
+    s.counts = s.counts || {};
+    s.queue = Array.isArray(s.queue) ? s.queue : [];
+    s.seq = s.seq || 0;
+    return s;
+  }
+  function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* เต็ม/ปิดกั้น — ยังใช้ต่อได้ในหน่วยความจำ */ } }
+
+  var S = load();
+  var today = E.todayKey(new Date());
+  var cur = today;
+  var view = { name: S.profile.spec ? 'home' : 'profile', first: !S.profile.spec };
+  var net = { busy: false, error: '', pulled: {} };
+  var flushTimer = null;
+
+  function specOf() {
+    for (var i = 0; i < CFG.profiles.length; i++) if (CFG.profiles[i].id === S.profile.spec) return CFG.profiles[i];
+    return CFG.profiles[CFG.profiles.length - 1];
+  }
+  function dayCounts() { return S.counts[cur] || {}; }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+
+  // ---------- เปลี่ยนค่า ----------
+  function setCount(key, v) {
+    v = E.clamp(v);
+    var day = S.counts[cur] || {};
+    if ((day[key] || 0) === v) return v;
+    if (v > 0) day[key] = v; else delete day[key];
+    if (Object.keys(day).length) S.counts[cur] = day; else delete S.counts[cur];
+    S.seq++;
+    S.queue = E.enqueue(S.queue, { date: cur, key: key, value: v, seq: S.seq });
+    save();
+    paintHeader();
+    paintSync();
+    scheduleFlush(900);
+    return v;
+  }
+
+  // ---------- ส่งขึ้นชีต ----------
+  function locator(it) { return { key: it.key, no: it.no, label: it.label || '' }; }
+  function post(body) {
+    return fetch(S.profile.url, {
+      method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('ชีตตอบกลับผิดปกติ (HTTP ' + r.status + ')');
+      return r.json();
+    });
+  }
+  function sendable() { return S.queue.filter(function (o) { return !o.err; }); }
+  function scheduleFlush(ms) {
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(flush, ms);
+  }
+  function flush() {
+    if (net.busy || !S.profile.url) { paintSync(); return; }
+    var batch = sendable();
+    if (!batch.length) { paintSync(); return; }
+    net.busy = true; paintSync();
+    var ops = batch.map(function (o) {
+      var it = ITEM[o.key] || { no: -1 };
+      return { date: o.date, no: it.no, label: it.label || '', value: o.value };
+    });
+    post({ action: 'write', profile: { name: S.profile.name, position: S.profile.position }, ops: ops })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error((r && r.error) || 'ชีตตอบกลับผิดรูปแบบ');
+        var done = {}, failed = {};
+        batch.forEach(function (o, i) {
+          var res = (r.results || [])[i];
+          if (res && res.ok) done[o.seq] = true; else failed[o.seq] = (res && res.error) || 'ชีตไม่รับค่า';
+        });
+        S.queue = S.queue.filter(function (o) { return !done[o.seq]; });
+        S.queue.forEach(function (o) { if (failed[o.seq]) o.err = failed[o.seq]; });
+        save();
+        net.busy = false; net.error = '';
+        paintSync();
+        if (sendable().length) scheduleFlush(300);
+      })
+      .catch(function (err) {
+        net.busy = false;
+        // fetch ล้มเหลวระดับเครือข่ายจะโยน TypeError ("Failed to fetch") — แปลเป็นภาษาคน
+        net.error = navigator.onLine === false ? 'offline'
+          : (err instanceof TypeError) ? 'ต่อ Google Sheet ไม่ติด'
+          : (err && err.message) || 'ส่งไม่สำเร็จ';
+        paintSync();
+      });
+  }
+  // ดึงค่าของเดือนจากชีตมารวม (กันข้อมูลในเครื่องหาย/เปลี่ยนเครื่อง) — ช่องที่ค้างคิวส่ง เครื่องชนะ
+  function pull(mk, force) {
+    if (!S.profile.url || (net.pulled[mk] && !force)) return;
+    net.pulled[mk] = true;
+    post({ action: 'read', month: mk, items: ITEMS.map(locator) }).then(function (r) {
+      if (!r || !r.ok || !r.exists) return;
+      E.mergeRemote(S.counts, mk, r.values, S.queue);
+      save();
+      if (view.name !== 'profile') render();
+    }).catch(function () { net.pulled[mk] = false; });
+  }
+
+  // ---------- หัวจอ + แถบสถานะ ----------
+  function paintHeader() {
+    var d = $('dateBtn');
+    d.textContent = '';
+    d.appendChild(document.createTextNode(E.dateLabel(cur)));
+    d.appendChild(el('span', 'sub', cur === today ? 'วันนี้ · แตะเพื่อเลือกวัน' : 'ลงย้อนหลัง · แตะเพื่อเลือกวัน'));
+    $('todayBtn').hidden = cur === today;
+    var p = $('pts');
+    p.textContent = '';
+    p.appendChild(el('b', null, fmt(E.dayPoints(S.counts[cur], ITEMS))));
+    p.appendChild(document.createTextNode(cur === today ? 'แต้มวันนี้' : 'แต้มวันที่เลือก'));
+  }
+  function paintSync() {
+    var b = $('sync'), t = $('syncText');
+    var bad = S.queue.filter(function (o) { return o.err; });
+    var n = S.queue.length;
+    b.className = '';
+    if (!S.profile.url) {
+      b.className = 'wait';
+      t.textContent = n ? 'ยังไม่ได้เชื่อม Google Sheet — เก็บในเครื่องนี้ ' + n + ' ช่อง · แตะเพื่อตั้งค่า'
+        : 'ยังไม่ได้เชื่อม Google Sheet · แตะเพื่อตั้งค่า';
+    } else if (net.busy) {
+      b.className = 'wait'; t.textContent = 'กำลังลงชีต…';
+    } else if (bad.length) {
+      b.className = 'bad'; t.textContent = 'ลงชีตไม่ได้ ' + bad.length + ' ช่อง: ' + bad[0].err + ' · แตะเพื่อลองใหม่';
+    } else if (n) {
+      b.className = 'wait';
+      t.textContent = net.error === 'offline' ? 'ไม่มีเน็ต — รอส่ง ' + n + ' ช่อง (เก็บในเครื่องแล้ว)'
+        : net.error ? 'ส่งไม่สำเร็จ: ' + net.error + ' · รอส่ง ' + n + ' ช่อง · แตะเพื่อลองใหม่'
+        : 'รอส่ง ' + n + ' ช่อง…';
+    } else {
+      b.className = 'ok';
+      t.textContent = (S.counts[cur] ? 'ลงชีตแล้ว' : 'เชื่อมชีตแล้ว พร้อมลง') + ' · แท็บ ' + sheetOf(cur);
+    }
+  }
+  function sheetOf(k) { var p = E.parseKey(k); return E.sheetName(p.y, p.m); }
+
+  // ---------- หน้าแรก ----------
+  function renderHome(root) {
+    var day = dayCounts();
+    var grid = el('div', 'tiles');
+    CFG.categories.forEach(function (cat) {
+      var c = E.catCount(day, cat);
+      var b = el('button', 'tile' + (c ? ' has' : ''));
+      b.type = 'button';
+      b.appendChild(el('span', 'nm', cat.name));
+      b.appendChild(el('span', 'ct', c ? 'ลงแล้ว ' + fmt(c) + ' ' + cat.unit : 'ยังไม่ได้ลง'));
+      b.onclick = function () { go({ name: 'cat', id: cat.id }); };
+      grid.appendChild(b);
+    });
+    root.appendChild(grid);
+    var mk = E.monthKey(cur), p = E.parseKey(cur);
+    var sum = el('div', 'sum');
+    var a = el('span'); a.appendChild(document.createTextNode('เดือน ' + E.TH_MONTH_SHORT[p.m - 1] + ' รวม '));
+    a.appendChild(el('b', null, fmt(E.monthPoints(S.counts, mk, ITEMS)))); a.appendChild(document.createTextNode(' แต้ม'));
+    var b2 = el('span'); b2.appendChild(document.createTextNode('ลงแล้ว '));
+    b2.appendChild(el('b', null, String(Object.keys(E.daysWithData(S.counts, mk)).length))); b2.appendChild(document.createTextNode(' วัน'));
+    sum.appendChild(a); sum.appendChild(b2);
+    root.appendChild(sum);
+  }
+
+  // ---------- รายการในหมวด ----------
+  function renderRow(list, it) {
+    var row = el('div', 'row' + (it.group ? ' subrow' : ''));
+    var nm = el('span', 'nm', it.name);
+    nm.appendChild(el('small', null, it.pts + ' แต้ม'));
+    var minus = el('button', null, '−'), plus = el('button', null, '+'), inp = el('input');
+    minus.type = 'button'; plus.type = 'button';
+    minus.setAttribute('aria-label', 'ลด ' + it.name); plus.setAttribute('aria-label', 'เพิ่ม ' + it.name);
+    inp.type = 'number'; inp.min = '0'; inp.max = '999'; inp.step = '1';
+    inp.setAttribute('inputmode', 'numeric'); inp.setAttribute('aria-label', 'จำนวน ' + it.name);
+    function show(v) { inp.value = v; row.classList.toggle('on', v > 0); }
+    minus.onclick = function () { show(setCount(it.key, (dayCounts()[it.key] || 0) - 1)); };
+    plus.onclick = function () { show(setCount(it.key, (dayCounts()[it.key] || 0) + 1)); };
+    inp.onchange = function () { show(setCount(it.key, inp.value)); };
+    inp.onfocus = function () { inp.select(); };
+    show(dayCounts()[it.key] || 0);
+    row.appendChild(nm); row.appendChild(minus); row.appendChild(inp); row.appendChild(plus);
+    list.appendChild(row);
+  }
+  function renderItems(list, items) {
+    var lastGroup = null;
+    items.forEach(function (it) {
+      if ((it.group || null) !== lastGroup) {
+        if (it.group) list.appendChild(el('div', 'grp', it.group + ' — 1 เคสกดแถวเดียว (แถวที่เคสจบ)'));
+        lastGroup = it.group || null;
+      }
+      renderRow(list, it);
+    });
+  }
+  function renderCat(root) {
+    var cat = CFG.categories.filter(function (c) { return c.id === view.id; })[0];
+    var sp = specOf();
+    var vis = E.visibleItems(cat, S.profile.hide, view.showHidden ? null : dayCounts(), sp.top);
+    var bar = el('div', 'bar');
+    var back = el('button', 'back', '‹ กลับ'); back.type = 'button';
+    back.onclick = function () { go({ name: 'home' }); };
+    bar.appendChild(back); bar.appendChild(el('h2', null, cat.name));
+    root.appendChild(bar);
+    if (vis.shown.length) {
+      var list = el('div', 'list');
+      renderItems(list, vis.shown);
+      root.appendChild(list);
+    } else {
+      root.appendChild(el('p', 'hint', 'โปรไฟล์นี้ซ่อนทุกแถวของหมวดนี้ไว้'));
+    }
+    if (vis.hidden.length) {
+      if (view.showHidden) {
+        root.appendChild(el('p', 'hint', 'แถวที่ซ่อนตามโปรไฟล์'));
+        var l2 = el('div', 'list'); l2.style.marginTop = '6px';
+        renderItems(l2, vis.hidden);
+        root.appendChild(l2);
+      } else {
+        var more = el('button', 'more', 'แถวที่ซ่อนตามโปรไฟล์ ' + vis.hidden.length + ' แถว — แตะเพื่อดู');
+        more.type = 'button';
+        more.onclick = function () { view.showHidden = true; render(); };
+        root.appendChild(more);
+      }
+    }
+  }
+
+  // ---------- ปฏิทิน ----------
+  function renderCal(root) {
+    var y = view.y, m = view.m, t = E.parseKey(today), sel = E.parseKey(cur);
+    var head = el('div', 'calhead');
+    var prev = el('button', null, '‹'), next = el('button', null, '›');
+    prev.type = 'button'; next.type = 'button';
+    prev.setAttribute('aria-label', 'เดือนก่อนหน้า'); next.setAttribute('aria-label', 'เดือนถัดไป');
+    prev.onclick = function () { var a = E.addMonth(y, m, -1); go({ name: 'cal', y: a.y, m: a.m }); };
+    next.onclick = function () { var a = E.addMonth(y, m, 1); go({ name: 'cal', y: a.y, m: a.m }); };
+    next.disabled = (y * 12 + m) >= (t.y * 12 + t.m);
+    head.appendChild(prev); head.appendChild(el('h2', null, E.monthLabel(y, m))); head.appendChild(next);
+    root.appendChild(head);
+    var cal = E.calendar(y, m), has = E.daysWithData(S.counts, E.dateKey(y, m, 1).slice(0, 7));
+    var grid = el('div', 'cal');
+    E.TH_DOW_SHORT.forEach(function (w) { grid.appendChild(el('span', 'dw', w)); });
+    for (var i = 0; i < cal.blanks; i++) grid.appendChild(el('span'));
+    for (var d = 1; d <= cal.days; d++) {
+      (function (d) {
+        var k = E.dateKey(y, m, d);
+        var b = el('button'); b.type = 'button';
+        b.appendChild(el('span', null, String(d))); b.appendChild(el('i'));
+        if (has[d]) b.classList.add('has');
+        if (k === today) b.classList.add('today');
+        if (sel.y === y && sel.m === m && sel.d === d) b.classList.add('sel');
+        b.disabled = k > today;
+        b.setAttribute('aria-label', E.dateLabel(k) + (has[d] ? ' ลงข้อมูลแล้ว' : ''));
+        b.onclick = function () { setDate(k); };
+        grid.appendChild(b);
+      })(d);
+    }
+    root.appendChild(grid);
+    var lg = el('p', 'hint legend'); lg.appendChild(el('i')); lg.appendChild(document.createTextNode('มีจุด = วันนั้นลงข้อมูลแล้ว'));
+    root.appendChild(lg);
+    var row = el('div', 'btnrow');
+    var bt = el('button', 'btn primary', 'ไปวันนี้'); bt.type = 'button'; bt.onclick = function () { setDate(today); };
+    var bc = el('button', 'btn', 'ปิด'); bc.type = 'button'; bc.onclick = function () { go({ name: 'home' }); };
+    row.appendChild(bt); row.appendChild(bc);
+    root.appendChild(row);
+    pull(E.dateKey(y, m, 1).slice(0, 7));
+  }
+
+  // ---------- โปรไฟล์ ----------
+  function field(card, label, type, value, ph) {
+    var id = 'f' + Math.random().toString(36).slice(2, 8);
+    var lb = el('label', null, label); lb.htmlFor = id;
+    var inp = el('input'); inp.id = id; inp.type = type; inp.value = value; if (ph) inp.placeholder = ph;
+    inp.autocomplete = 'off';
+    card.appendChild(lb); card.appendChild(inp);
+    return inp;
+  }
+  function renderProfile(root) {
+    var P = S.profile;
+    if (view.first) {
+      var w = el('div', 'island warn', 'ตั้งค่าครั้งแรก: ใส่ชื่อและเลือกสาขา แล้วเริ่มกดได้เลย ลิงก์ Google Sheet ใส่ทีหลังได้ ระหว่างนั้นเลขเก็บในเครื่องนี้ก่อน');
+      w.style.margin = '0 0 10px'; root.appendChild(w);
+    }
+    var c1 = el('div', 'card');
+    c1.appendChild(el('h2', null, 'ผู้ปฏิบัติงาน'));
+    c1.appendChild(el('p', 'hint', 'ชื่อและตำแหน่งจะไปอยู่ที่หัวฟอร์มและในวงเล็บใต้ช่องลงชื่อ'));
+    var fName = field(c1, 'ชื่อ-สกุล', 'text', P.name, 'นพ. ชื่อ นามสกุล');
+    var fPos = field(c1, 'ตำแหน่ง', 'text', P.position, 'นายแพทย์ชำนาญการ');
+    var lb = el('label', null, 'สาขา (ใช้ซ่อนแถวที่ไม่ได้ทำ)'); c1.appendChild(lb);
+    var sel = el('select'); lb.htmlFor = sel.id = 'fspec';
+    CFG.profiles.forEach(function (p) {
+      var o = el('option', null, p.name); o.value = p.id; if (p.id === P.spec) o.selected = true; sel.appendChild(o);
+    });
+    c1.appendChild(sel);
+    root.appendChild(c1);
+
+    var c2 = el('div', 'card');
+    c2.appendChild(el('h2', null, 'เชื่อม Google Sheet'));
+    c2.appendChild(el('p', 'hint', 'วางลิงก์เว็บแอปที่ได้จาก Apps Script ของชีตฟอร์ม (ลงท้ายด้วย /exec) ลิงก์นี้เป็นเหมือนกุญแจ ไม่ควรส่งต่อ'));
+    var fUrl = field(c2, 'ลิงก์สคริปต์', 'url', P.url, 'https://script.google.com/macros/s/…/exec');
+    var res = el('div'); res.hidden = true;
+    var tr = el('div', 'btnrow');
+    var bTest = el('button', 'btn', 'ทดสอบการเชื่อม'); bTest.type = 'button';
+    tr.appendChild(bTest); c2.appendChild(tr); c2.appendChild(res);
+    root.appendChild(c2);
+
+    var c3 = el('div', 'card');
+    c3.appendChild(el('h2', null, 'แถวที่แสดง'));
+    c3.appendChild(el('p', 'hint', 'เอาติ๊กออก = ซ่อนแถวนั้น (ยังกดถึงได้จากท้ายหมวด) เปลี่ยนสาขาจะตั้งรายการนี้ใหม่'));
+    var hide = {}; P.hide.forEach(function (k) { hide[k] = true; });
+    var boxes = {};
+    function fillChecks() {
+      CFG.categories.forEach(function (cat) {
+        cat.items.forEach(function (it) { boxes[it.key].checked = !hide[it.key]; });
+      });
+    }
+    CFG.categories.forEach(function (cat) {
+      var t = el('p', 'hint', cat.name); t.style.margin = '10px 0 2px'; t.style.fontWeight = '600'; c3.appendChild(t);
+      cat.items.forEach(function (it) {
+        var l = el('label', 'chk'); var cb = el('input'); cb.type = 'checkbox';
+        cb.onchange = function () { if (cb.checked) delete hide[it.key]; else hide[it.key] = true; };
+        boxes[it.key] = cb;
+        l.appendChild(cb); l.appendChild(el('span', null, (it.group ? it.group + ': ' : '') + it.name));
+        c3.appendChild(l);
+      });
+    });
+    function applyPreset() {
+      hide = {};
+      CFG.profiles.filter(function (p) { return p.id === sel.value; })[0].hide.forEach(function (k) { hide[k] = true; });
+      fillChecks();
+    }
+    // ครั้งแรกยังไม่เคยเลือกสาขา: ใช้ชุดซ่อนของสาขาที่ช่องเลือกโชว์อยู่ (ไม่งั้นบันทึกแล้วจะไม่ซ่อนอะไรเลย)
+    if (!P.spec) applyPreset(); else fillChecks();
+    sel.onchange = applyPreset;
+    root.appendChild(c3);
+
+    function readUrl() {
+      var u = fUrl.value.trim();
+      if (u && !/^https?:\/\//i.test(u)) return null;
+      return u;
+    }
+    function showRes(cls, lines) {
+      res.hidden = false; res.className = 'island ' + cls; res.textContent = '';
+      lines.forEach(function (ln) { res.appendChild(el('div', null, ln)); });
+    }
+    bTest.onclick = function () {
+      var u = readUrl();
+      if (!u) { showRes('bad', [u === null ? 'ลิงก์ต้องขึ้นต้นด้วย https://' : 'วางลิงก์สคริปต์ก่อน']); return; }
+      var keep = S.profile.url; S.profile.url = u;
+      showRes('warn', ['กำลังทดสอบ…']);
+      post({ action: 'check', items: ITEMS.map(locator) }).then(function (r) {
+        S.profile.url = keep;
+        if (!r || !r.ok) { showRes('bad', ['เชื่อมได้ แต่ชีตแจ้งว่า: ' + ((r && r.error) || 'ไม่ทราบสาเหตุ')]); return; }
+        var miss = [], diff = [];
+        r.items.forEach(function (x) {
+          var it = ITEM[x.key]; if (!it) return;
+          if (!x.found) miss.push(it.name);
+          else if (x.pts != null && x.pts !== it.pts) diff.push(it.name + ' (แอป ' + it.pts + ' / ชีต ' + x.pts + ')');
+        });
+        var lines = ['เชื่อมได้: ไฟล์ "' + r.spreadsheet + '" แท็บ "' + r.sheet + '" · พบ ' + (r.items.length - miss.length) + ' จาก ' + r.items.length + ' แถว'];
+        if (miss.length) lines.push('หาแถวไม่เจอ: ' + miss.join(', '));
+        if (diff.length) lines.push('คะแนนไม่ตรงกับชีต: ' + diff.join(', '));
+        showRes(miss.length ? 'bad' : diff.length ? 'warn' : 'ok', lines);
+      }).catch(function (err) {
+        S.profile.url = keep;
+        showRes('bad', ['เชื่อมไม่ได้' + ((err instanceof TypeError) ? '' : ': ' + ((err && err.message) || 'ไม่ทราบสาเหตุ')),'เช็คว่าตอนทำให้ใช้งานได้ เลือก "ทุกคน" ในช่องผู้มีสิทธิ์เข้าถึง และคัดลอกลิงก์ที่ลงท้าย /exec']);
+      });
+    };
+
+    var act = el('div', 'btnrow');
+    var bSave = el('button', 'btn primary', 'บันทึก'); bSave.type = 'button';
+    bSave.onclick = function () {
+      var u = readUrl();
+      if (u === null) { showRes('bad', ['ลิงก์ต้องขึ้นต้นด้วย https://']); fUrl.focus(); return; }
+      var urlChanged = u !== P.url;
+      P.name = fName.value.trim(); P.position = fPos.value.trim(); P.spec = sel.value; P.url = u;
+      P.hide = Object.keys(hide);
+      if (urlChanged) { S.queue.forEach(function (o) { delete o.err; }); net.pulled = {}; net.error = ''; }
+      save();
+      go({ name: 'home' });
+      if (u) { pull(E.monthKey(cur), true); scheduleFlush(200); }
+    };
+    act.appendChild(bSave);
+    if (!view.first) {
+      var bCancel = el('button', 'btn', 'ยกเลิก'); bCancel.type = 'button';
+      bCancel.onclick = function () { go({ name: 'home' }); };
+      act.appendChild(bCancel);
+    }
+    root.appendChild(act);
+    var ver = el('p', 'hint', CFG.formVersion); ver.style.marginTop = '14px'; root.appendChild(ver);
+  }
+
+  // ---------- เปลี่ยนหน้า / วัน ----------
+  function render() {
+    var root = $('view');
+    root.textContent = '';
+    if (view.name === 'cat') renderCat(root);
+    else if (view.name === 'cal') renderCal(root);
+    else if (view.name === 'profile') renderProfile(root);
+    else renderHome(root);
+    paintHeader(); paintSync();
+  }
+  function go(v) { view = v; render(); window.scrollTo(0, 0); }
+  function setDate(k) {
+    if (k > today) return;
+    cur = k;
+    go({ name: 'home' });
+    pull(E.monthKey(cur));
+  }
+
+  $('dateBtn').onclick = function () {
+    if (view.name === 'cal') { go({ name: 'home' }); return; }
+    var p = E.parseKey(cur); go({ name: 'cal', y: p.y, m: p.m });
+  };
+  $('todayBtn').onclick = function () { setDate(today); };
+  $('profBtn').onclick = function () { go({ name: 'profile' }); };
+  $('sync').onclick = function () {
+    if (!S.profile.url) { go({ name: 'profile' }); return; }
+    S.queue.forEach(function (o) { delete o.err; });
+    save(); net.error = ''; flush();
+  };
+
+  // เลยเที่ยงคืนตอนแอปเปิดค้าง: ถ้ายังอยู่ที่ "วันนี้" ให้เลื่อนตามวันใหม่
+  function tick() {
+    var now = E.todayKey(new Date());
+    if (now !== today) { var wasToday = cur === today; today = now; if (wasToday) cur = now; render(); }
+  }
+  window.addEventListener('online', function () { net.error = ''; flush(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { tick(); flush(); }
+  });
+  setInterval(function () { tick(); if (sendable().length && !net.busy) flush(); }, 30000);
+
+  render();
+  if (S.profile.url) { pull(E.monthKey(cur)); scheduleFlush(500); }
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+})();
+
+</script>
+</body>
+</html>
