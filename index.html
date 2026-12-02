@@ -172,7 +172,7 @@ h2 { font-size: 1.05rem; font-weight: 600; }
  * หมายเหตุ: fast track นับ 1 เคส = 1 แถว เอาแถวแต้มสูงสุด (กติกากลุ่มงาน) — ผู้กดเลือกแถวที่เคสจบจริง
  */
 var P4P_CONFIG = {
-  formVersion: 'แบบเก็บ P4P หน่วย Neuro — ธ.ค. 2569',
+  formVersion: 'แบบเก็บ P4P อายุรกรรมระบบประสาท — แต้มชุด 2 ธ.ค. 2569 (เกณฑ์แยกจากอายุรกรรม)',
   formId: 'neuro-2569-12',
 
   categories: [
@@ -181,7 +181,7 @@ var P4P_CONFIG = {
       { key: '22b', no: 1, group: 'Stroke fast track', label: 'ได้ rt-PA', name: 'ได้ rt-PA', pts: 48 },
       { key: '22c', no: 1, group: 'Stroke fast track', label: 'large vessel occlusion stroke ได้ทำ CTA', name: 'LVO ได้ทำ CTA', pts: 64 },
       { key: '22d', no: 1, group: 'Stroke fast track', label: 'Refer Thrombectomy', name: 'Refer thrombectomy', pts: 96 },
-      { key: 'ctb', no: 2, name: 'CT brain', pts: 20 },
+      { key: 'ctb', no: 2, name: 'CT brain', pts: 25 },
       { key: 'cta', no: 3, name: 'CTA brain or neck', pts: 50 },
       { key: 'mrib', no: 4, name: 'MRI brain', pts: 50 },
       { key: 'mris', no: 5, name: 'MRI spine', pts: 50 },
@@ -189,16 +189,16 @@ var P4P_CONFIG = {
     ] },
 
     { id: 'opd', name: 'OPD', unit: 'ราย', items: [
-      { key: '3', no: 7, name: 'ตรวจผู้ป่วยนอก NCD', pts: 3 },
-      { key: '5', no: 8, name: 'ตรวจผู้ป่วยนอก Subspecialty', pts: 6 }
+      { key: '3', no: 7, name: 'ตรวจผู้ป่วยนอก NCD', pts: 5 },
+      { key: '5', no: 8, name: 'ตรวจผู้ป่วยนอก Neuro และ Stroke', pts: 10 }
     ] },
 
     { id: 'ipd', name: 'IPD', unit: 'ราย', items: [
-      { key: '7', no: 9, name: 'รับเคสใหม่ (OPD admission / IPD)', pts: 16 },
+      { key: '7', no: 9, name: 'รับเคสใหม่ (OPD admission / IPD)', pts: 20 },
       { key: '8', no: 10, name: 'ตรวจผู้ป่วยใน', pts: 6 },
       { key: '9', no: 11, name: 'ตรวจผู้ป่วยใน ARI', pts: 6 },
-      { key: '10', no: 12, name: 'ตรวจผู้ป่วยใน Stroke', pts: 10 },
-      { key: '11', no: 13, name: 'รับ consult Neuro ใน/นอกแผนก/รพช.', pts: 10 }
+      { key: '10', no: 12, name: 'ตรวจผู้ป่วยใน Stroke', pts: 15 },
+      { key: '11', no: 13, name: 'รับ consult Neuro ใน/นอกแผนก/รพช.', pts: 15 }
     ] },
 
     { id: 'proc', name: 'หัตถการ', unit: 'ราย', items: [
