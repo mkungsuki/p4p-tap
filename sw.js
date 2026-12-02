@@ -1,7 +1,7 @@
 'use strict';
 // Service worker — เปิดแอปได้ตอนไม่มีเน็ต: cache ไฟล์แอปตอนติดตั้ง
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่ deploy ไฟล์ใหม่ เพื่อบังคับ refresh cache
-var CACHE = 'p4p-v1';
+var CACHE = 'p4p-v2';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {

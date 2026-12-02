@@ -68,6 +68,7 @@ h2 { font-size: 1.05rem; font-weight: 600; }
 }
 .tile .nm { font-size: 1.35rem; font-weight: 600; }
 .tile .ct { font-size: .9rem; color: var(--dim); }
+.tile.wide { grid-column: 1 / -1; min-height: 96px; }
 .tile.has { border-color: var(--blue); }
 .tile.has .ct { color: var(--blue); font-weight: 600; }
 .sum { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); display: flex; justify-content: space-between; gap: 10px; font-size: .92rem; color: var(--dim); }
@@ -152,92 +153,82 @@ h2 { font-size: 1.05rem; font-weight: 600; }
 
 <script>
 /* ============================================================
- * CONFIG — รายการภาระงาน P4P (Med CPH) — แก้ที่นี่จุดเดียว
+ * CONFIG — รายการภาระงาน P4P ฉบับหน่วย Neuro — แก้ที่นี่จุดเดียว
  * ============================================================
  * วิธีแก้เมื่อกลุ่มงานปรับฟอร์ม:
- * - เปลี่ยนคะแนน      → แก้เลข pts ของแถวนั้น
+ * - เปลี่ยนคะแนน      → แก้เลข pts ของแถวนั้น (และแก้ในแท็บ "แบบฟอร์มเปล่า" ของชีตให้ตรงกัน)
  * - เปลี่ยนชื่อที่โชว์  → แก้ name (ชื่อบนมือถือ ไม่จำเป็นต้องตรงกับในชีต)
  * - เพิ่มแถวใหม่       → เพิ่มบรรทัด { key, no, name, pts } ในหมวดที่ต้องการ
- *     key = รหัสไม่ซ้ำ (ใช้เลขข้อ) · no = เลขข้อในคอลัมน์ "ที่" ของชีต (แอปใช้เลขนี้หาแถว)
- * - แถวย่อยที่ไม่มีเลขข้อ (ข้อ 21, 22) → ใส่ label ให้ "ตรงกับข้อความในชีตทุกตัวอักษร"
+ *     key = รหัสประจำแถว ห้ามซ้ำ และ **ห้ามเปลี่ยนภายหลัง** (เลขที่ลงไว้ในเครื่องผูกกับ key)
+ *     no  = เลขข้อในคอลัมน์ "ที่" ของชีต (แอปใช้เลขนี้หาแถว) — ฟอร์มเรียงเลขใหม่เมื่อไร ต้องแก้ no ให้ตรง
+ * - แถวย่อยที่ไม่มีเลขข้อ (fast track) → ใส่ label ให้ "ตรงกับข้อความในชีตทุกตัวอักษร"
  *     และ group = หัวข้อที่โชว์เหนือแถวย่อย
  * - ย้ายแถวไปหมวดอื่น  → ตัดบรรทัดไปวางในหมวดนั้น
  * แก้แล้วรัน: node build.js  แล้วขยับเลข CACHE ใน src/sw.js
  *
+ * formId = รหัสรุ่นของฟอร์ม ต้องตรงกับที่ชีตจดไว้ (tools/neuro-template.js) — ชีตจะปฏิเสธแอปที่รหัสไม่ตรง
+ *          เพื่อกันแอปรุ่นเก่าเขียนเลขผิดแถว · เปลี่ยนเลขข้อ/โครงฟอร์มเมื่อไร ต้องเปลี่ยน formId ทั้งสองที่
+ *
  * หมายเหตุ: fast track นับ 1 เคส = 1 แถว เอาแถวแต้มสูงสุด (กติกากลุ่มงาน) — ผู้กดเลือกแถวที่เคสจบจริง
  */
 var P4P_CONFIG = {
-  formVersion: 'แบบเก็บ P4P Med CPH — ธ.ค. 2569',
+  formVersion: 'แบบเก็บ P4P หน่วย Neuro — ธ.ค. 2569',
+  formId: 'neuro-2569-12',
 
   categories: [
+    { id: 'neuro', name: 'Neuro', unit: 'ราย', wide: true, items: [
+      { key: '22a', no: 1, group: 'Stroke fast track', label: 'ไม่ได้ rt-PA', name: 'ไม่ได้ rt-PA', pts: 32 },
+      { key: '22b', no: 1, group: 'Stroke fast track', label: 'ได้ rt-PA', name: 'ได้ rt-PA', pts: 48 },
+      { key: '22c', no: 1, group: 'Stroke fast track', label: 'large vessel occlusion stroke ได้ทำ CTA', name: 'LVO ได้ทำ CTA', pts: 64 },
+      { key: '22d', no: 1, group: 'Stroke fast track', label: 'Refer Thrombectomy', name: 'Refer thrombectomy', pts: 96 },
+      { key: 'ctb', no: 2, name: 'CT brain', pts: 20 },
+      { key: 'cta', no: 3, name: 'CTA brain or neck', pts: 50 },
+      { key: 'mrib', no: 4, name: 'MRI brain', pts: 50 },
+      { key: 'mris', no: 5, name: 'MRI spine', pts: 50 },
+      { key: '13', no: 6, name: 'Lumbar puncture', pts: 16 }
+    ] },
+
     { id: 'opd', name: 'OPD', unit: 'ราย', items: [
-      { key: '3', no: 3, name: 'ตรวจผู้ป่วยนอก NCD', pts: 3 },
-      { key: '4', no: 4, name: 'ตรวจผู้ป่วยนอก MED', pts: 4 },
-      { key: '5', no: 5, name: 'ตรวจผู้ป่วยนอก Subspecialty', pts: 6 },
-      { key: '6', no: 6, name: 'ตรวจผู้ป่วยนอก HD / CAPD / HD round', pts: 8 }
+      { key: '3', no: 7, name: 'ตรวจผู้ป่วยนอก NCD', pts: 3 },
+      { key: '5', no: 8, name: 'ตรวจผู้ป่วยนอก Subspecialty', pts: 6 }
     ] },
 
     { id: 'ipd', name: 'IPD', unit: 'ราย', items: [
-      { key: '7', no: 7, name: 'รับเคสใหม่ (OPD admission / IPD)', pts: 16 },
-      { key: '8', no: 8, name: 'ตรวจผู้ป่วยใน', pts: 6 },
-      { key: '9', no: 9, name: 'ตรวจผู้ป่วยใน ARI', pts: 6 },
-      { key: '10', no: 10, name: 'ตรวจผู้ป่วยใน ICU / CCU / RCU / Semi-ICU / Stroke', pts: 10 },
-      { key: '11', no: 11, name: 'รับ consult ใน/นอกแผนก', pts: 8 }
+      { key: '7', no: 9, name: 'รับเคสใหม่ (OPD admission / IPD)', pts: 16 },
+      { key: '8', no: 10, name: 'ตรวจผู้ป่วยใน', pts: 6 },
+      { key: '9', no: 11, name: 'ตรวจผู้ป่วยใน ARI', pts: 6 },
+      { key: '10', no: 12, name: 'ตรวจผู้ป่วยใน Stroke', pts: 10 },
+      { key: '11', no: 13, name: 'รับ consult ใน/นอกแผนก', pts: 8 }
     ] },
 
     { id: 'proc', name: 'หัตถการ', unit: 'ราย', items: [
-      { key: '12', no: 12, name: 'Endotracheal tube', pts: 16 },
-      { key: '13', no: 13, name: 'Lumbar puncture', pts: 16 },
-      { key: '14', no: 14, name: 'Pleural / pericardial / abdominal / joint tapping', pts: 16 },
-      { key: '15', no: 15, name: 'Intercostal drainage', pts: 16 },
-      { key: '16', no: 16, name: 'Central line / A-line', pts: 16 },
-      { key: '17', no: 17, name: 'Double lumen / tunnel cuff catheter', pts: 32 },
-      { key: '18', no: 18, name: 'CRRT', pts: 48 },
-      { key: '19', no: 19, name: 'Acute hemodialysis / acute PD', pts: 32 },
-      { key: '20', no: 20, name: 'CPR', pts: 32 },
-      { key: '21a', no: 21, group: 'ACS fast track', label: 'No refer', name: 'No refer', pts: 32 },
-      { key: '21b', no: 21, group: 'ACS fast track', label: 'Refer emergency PCI', name: 'Refer emergency PCI', pts: 48 },
-      { key: '22a', no: 22, group: 'Stroke fast track', label: 'ไม่ได้ rt-PA', name: 'ไม่ได้ rt-PA', pts: 32 },
-      { key: '22b', no: 22, group: 'Stroke fast track', label: 'ได้ rt-PA', name: 'ได้ rt-PA', pts: 48 },
-      { key: '22c', no: 22, group: 'Stroke fast track', label: 'large vessel occlusion stroke ได้ทำ CTA', name: 'LVO ได้ทำ CTA', pts: 64 },
-      { key: '22d', no: 22, group: 'Stroke fast track', label: 'Refer Thrombectomy', name: 'Refer thrombectomy', pts: 96 },
-      { key: '23', no: 23, name: 'Sepsis resuscitation', pts: 32 },
-      { key: '24', no: 24, name: 'Ultrasound bedside', pts: 8 },
-      { key: '25', no: 25, name: 'Echocardiogram', pts: 16 },
-      { key: '26', no: 26, name: 'Exercise stress test (EST)', pts: 32 },
-      { key: '27', no: 27, name: 'Holter', pts: 16 },
-      { key: '28', no: 28, name: 'ABG / VBG', pts: 10 },
-      { key: '29', no: 29, name: 'Kidney biopsy', pts: 32 },
-      { key: '30', no: 30, name: 'Correct mechanical PD problem', pts: 32 },
-      { key: '31', no: 31, name: 'Advice kidney replacement therapy', pts: 16 },
-      { key: '32', no: 32, name: 'Advice palliative care', pts: 16 },
-      { key: '33', no: 33, name: 'Pulmonary function test', pts: 16 }
+      { key: '12', no: 14, name: 'Endotracheal tube', pts: 16 },
+      { key: '14', no: 15, name: 'Pleural / pericardial / abdominal / joint tapping', pts: 16 },
+      { key: '15', no: 16, name: 'Intercostal drainage', pts: 16 },
+      { key: '16', no: 17, name: 'Central line / A-line', pts: 16 },
+      { key: '20', no: 18, name: 'CPR', pts: 32 },
+      { key: '21a', no: 19, group: 'ACS fast track', label: 'No refer', name: 'No refer', pts: 32 },
+      { key: '21b', no: 19, group: 'ACS fast track', label: 'Refer emergency PCI', name: 'Refer emergency PCI', pts: 48 },
+      { key: '23', no: 20, name: 'Sepsis resuscitation', pts: 32 },
+      { key: '24', no: 21, name: 'Ultrasound bedside', pts: 8 },
+      { key: '28', no: 22, name: 'ABG / VBG', pts: 10 },
+      { key: '32', no: 23, name: 'Advice palliative care', pts: 16 }
     ] },
 
     { id: 'meet', name: 'ประชุม', unit: 'ครั้ง', items: [
-      { key: '1', no: 1, name: 'ประชุม PCT MED', pts: 128 },
-      { key: '2', no: 2, name: 'ประชุมงานคุณภาพภายใน รพ. (สหสาขา)', pts: 128 },
-      { key: '35', no: 35, name: 'ประชุมวิชาการภายใน / กิจกรรมวิชาการ', pts: 48 },
-      { key: '36', no: 36, name: 'ทบทวนความเสี่ยง', pts: 128 },
-      { key: '34', no: 34, name: 'ออกหน่วยนอก รพ. / OPD รพ.ลูกข่าย', pts: 192 }
+      { key: '1', no: 24, name: 'ประชุม PCT MED', pts: 128 },
+      { key: '2', no: 25, name: 'ประชุมงานคุณภาพภายใน รพ. (สหสาขา)', pts: 128 },
+      { key: '35', no: 26, name: 'ประชุมวิชาการภายใน / กิจกรรมวิชาการ', pts: 48 },
+      { key: '36', no: 27, name: 'ทบทวนความเสี่ยง', pts: 128 },
+      { key: '34', no: 28, name: 'ออกหน่วยนอก รพ. / OPD รพ.ลูกข่าย', pts: 192 }
     ] }
   ],
 
-  /* โปรไฟล์สาขา — hide = แถวที่ซ่อนไว้ตั้งต้น (ยังกดถึงได้จาก "รายการที่ซ่อน" และปรับรายแถวได้ในหน้าโปรไฟล์)
-   * top = เลขข้อที่ดันขึ้นบนสุดของหมวด
-   * ชุด neuro ผู้ใช้ยืนยันแล้ว · สาขาอื่นเป็นค่าตั้งต้นที่เดาไว้ ให้เจ้าของสาขาปรับเอง */
+  /* โปรไฟล์ — ฟอร์มนี้เป็นของหน่วย neuro ทั้งแผ่น จึงมีชุดเดียวและไม่ซ่อนแถวไหนตั้งต้น
+   * (ยังซ่อนรายแถวเองได้ในหน้าโปรไฟล์) · มีมากกว่า 1 ชุดเมื่อไร หน้าโปรไฟล์จะโชว์ช่องเลือกเอง
+   * hide = key ของแถวที่ซ่อนตั้งต้น · top = เลขข้อที่ดันขึ้นบนสุดของหมวด */
   profiles: [
-    { id: 'neuro', name: 'ระบบประสาท', top: [22, 13],
-      hide: ['6', '17', '18', '19', '25', '26', '27', '29', '30', '31', '33'] },
-    { id: 'general', name: 'อายุรศาสตร์ทั่วไป', top: [],
-      hide: ['6', '17', '18', '19', '25', '26', '27', '29', '30', '31', '33'] },
-    { id: 'cardio', name: 'โรคหัวใจ', top: [21, 25],
-      hide: ['6', '17', '18', '19', '29', '30', '31', '33'] },
-    { id: 'nephro', name: 'โรคไต', top: [19, 17, 18],
-      hide: ['25', '26', '27', '33'] },
-    { id: 'chest', name: 'โรคระบบหายใจ', top: [33],
-      hide: ['6', '17', '18', '19', '25', '26', '27', '29', '30', '31'] },
-    { id: 'all', name: 'แสดงทุกแถว', top: [], hide: [] }
+    { id: 'neuro', name: 'หน่วยระบบประสาท', top: [], hide: [] }
   ]
 };
 if (typeof module !== 'undefined') module.exports = P4P_CONFIG;
@@ -380,7 +371,22 @@ var P4P = (function () {
     return counts;
   }
 
+  // หลังเปลี่ยนฟอร์ม: ตัด key ที่ไม่อยู่ในฟอร์มแล้วออกจากเลขในเครื่องและคิวส่ง (ไม่งั้นคิวจะค้างส่งไม่ได้ตลอด)
+  // คืน dropped = { key: ยอดรวมที่ถูกตัด } ให้หน้าจอแจ้งผู้ใช้ได้ ไม่ทิ้งเงียบ
+  function prune(counts, queue, idx) {
+    var out = {}, dropped = {};
+    Object.keys(counts || {}).forEach(function (dk) {
+      var day = counts[dk], keep = {}, n = 0;
+      for (var k in day) {
+        if (idx[k]) { keep[k] = day[k]; n++; } else if (day[k] > 0) dropped[k] = (dropped[k] || 0) + day[k];
+      }
+      if (n) out[dk] = keep;
+    });
+    return { counts: out, queue: (queue || []).filter(function (o) { return !!idx[o.key]; }), dropped: dropped };
+  }
+
   return {
+    prune: prune,
     TH_MONTH: TH_MONTH, TH_MONTH_SHORT: TH_MONTH_SHORT, TH_DOW: TH_DOW, TH_DOW_SHORT: TH_DOW_SHORT,
     dateKey: dateKey, parseKey: parseKey, todayKey: todayKey, monthKey: monthKey,
     daysInMonth: daysInMonth, dow: dow, beYear: beYear, fiscalYearBE: fiscalYearBE,
@@ -413,6 +419,16 @@ if (typeof module !== 'undefined') module.exports = P4P;
     s.counts = s.counts || {};
     s.queue = Array.isArray(s.queue) ? s.queue : [];
     s.seq = s.seq || 0;
+    // ฟอร์มเปลี่ยน (แถวถูกตัด/เปลี่ยนรุ่น): ล้าง key ที่ไม่มีแล้วออกจากเลขในเครื่อง คิว และรายการซ่อน
+    var pr = E.prune(s.counts, s.queue, ITEM);
+    s.counts = pr.counts; s.queue = pr.queue;
+    s.profile.hide = s.profile.hide.filter(function (k) { return !!ITEM[k]; });
+    var gone = Object.keys(pr.dropped);
+    if (gone.length) {
+      var total = 0; gone.forEach(function (k) { total += pr.dropped[k]; });
+      s.notice = 'ฟอร์มเปลี่ยนเป็นฉบับหน่วย Neuro: เลข ' + total + ' ชิ้นงานในแถวที่ถูกตัดออกไม่ถูกนับแล้ว (ของเดิมยังอยู่ในแท็บ "ฟอร์มเก่า" ของชีต)';
+    }
+    if (s.profile.spec && !CFG.profiles.some(function (p) { return p.id === s.profile.spec; })) s.profile.spec = CFG.profiles[0].id;
     return s;
   }
   function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* เต็ม/ปิดกั้น — ยังใช้ต่อได้ในหน่วยความจำ */ } }
@@ -456,6 +472,7 @@ if (typeof module !== 'undefined') module.exports = P4P;
   // ---------- ส่งขึ้นชีต ----------
   function locator(it) { return { key: it.key, no: it.no, label: it.label || '' }; }
   function post(body) {
+    body.form = CFG.formId;   // ชีตใช้รหัสนี้กันแอปรุ่นเก่าเขียนผิดแถว
     return fetch(S.profile.url, {
       method: 'POST', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -555,10 +572,16 @@ if (typeof module !== 'undefined') module.exports = P4P;
   // ---------- หน้าแรก ----------
   function renderHome(root) {
     var day = dayCounts();
+    if (S.notice) {
+      var nb = el('div', 'island warn', S.notice); nb.style.margin = '0 0 10px';
+      var ok = el('button', 'btn', 'รับทราบ'); ok.type = 'button'; ok.style.marginTop = '8px'; ok.style.display = 'block';
+      ok.onclick = function () { delete S.notice; save(); render(); };
+      nb.appendChild(ok); root.appendChild(nb);
+    }
     var grid = el('div', 'tiles');
     CFG.categories.forEach(function (cat) {
       var c = E.catCount(day, cat);
-      var b = el('button', 'tile' + (c ? ' has' : ''));
+      var b = el('button', 'tile' + (c ? ' has' : '') + (cat.wide ? ' wide' : ''));
       b.type = 'button';
       b.appendChild(el('span', 'nm', cat.name));
       b.appendChild(el('span', 'ct', c ? 'ลงแล้ว ' + fmt(c) + ' ' + cat.unit : 'ยังไม่ได้ลง'));
@@ -689,7 +712,7 @@ if (typeof module !== 'undefined') module.exports = P4P;
   function renderProfile(root) {
     var P = S.profile;
     if (view.first) {
-      var w = el('div', 'island warn', 'ตั้งค่าครั้งแรก: ใส่ชื่อและเลือกสาขา แล้วเริ่มกดได้เลย ลิงก์ Google Sheet ใส่ทีหลังได้ ระหว่างนั้นเลขเก็บในเครื่องนี้ก่อน');
+      var w = el('div', 'island warn', 'ตั้งค่าครั้งแรก: ใส่ชื่อแล้วกดบันทึก เริ่มกดได้เลย ลิงก์ Google Sheet ใส่ทีหลังได้ ระหว่างนั้นเลขเก็บในเครื่องนี้ก่อน');
       w.style.margin = '0 0 10px'; root.appendChild(w);
     }
     var c1 = el('div', 'card');
@@ -703,6 +726,7 @@ if (typeof module !== 'undefined') module.exports = P4P;
       var o = el('option', null, p.name); o.value = p.id; if (p.id === P.spec) o.selected = true; sel.appendChild(o);
     });
     c1.appendChild(sel);
+    if (CFG.profiles.length < 2) { lb.hidden = true; sel.hidden = true; }   // ฟอร์มหน่วยเดียว ไม่ต้องเลือกสาขา
     root.appendChild(c1);
 
     var c2 = el('div', 'card');
@@ -717,7 +741,7 @@ if (typeof module !== 'undefined') module.exports = P4P;
 
     var c3 = el('div', 'card');
     c3.appendChild(el('h2', null, 'แถวที่แสดง'));
-    c3.appendChild(el('p', 'hint', 'เอาติ๊กออก = ซ่อนแถวนั้น (ยังกดถึงได้จากท้ายหมวด) เปลี่ยนสาขาจะตั้งรายการนี้ใหม่'));
+    c3.appendChild(el('p', 'hint', 'เอาติ๊กออก = ซ่อนแถวที่ตัวเองไม่ได้ทำ (ยังกดถึงได้จากท้ายหมวด)'));
     var hide = {}; P.hide.forEach(function (k) { hide[k] = true; });
     var boxes = {};
     function fillChecks() {
